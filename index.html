@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minha Revenda</title>
+  <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+  <script>window.addEventListener("error", function (e) { document.body.insertAdjacentHTML("afterbegin", "<p style=\"padding:12px;margin:0;background:#fde8ef;color:#8a0f3c\">Erro no sistema: " + e.message + "</p>"); });</script>
+
+  <!-- Tela de login -->
+  <section id="login" class="card" aria-labelledby="titulo-login" hidden>
+    <h1 id="titulo-login">Minha Revenda</h1>
+    <form id="form-login">
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email" required>
+
+      <label for="senha">Senha (mínimo 6 caracteres)</label>
+      <input id="senha" type="password" autocomplete="current-password" minlength="6" required>
+
+      <button class="btn" type="submit">Entrar</button>
+      <button class="btn-sec" type="button" id="btn-criar">Criar conta</button>
+    </form>
+    <p id="erro" class="alerta" role="alert"></p>
+  </section>
+
+  <!-- Aplicativo -->
+  <div id="app" hidden>
+    <header class="topo">
+      <h1>Minha Revenda <small>v7</small></h1>
+      <button class="btn-sec" type="button" id="btn-sair">Sair</button>
+    </header>
+
+    <nav class="menu" aria-label="Seções do sistema">
+      <button type="button" data-aba="painel" aria-current="page">Painel</button>
+      <button type="button" data-aba="estoque">Estoque</button>
+      <button type="button" data-aba="vendas">Vendas</button>
+      <button type="button" data-aba="fiado">Fiado</button>
+      <button type="button" data-aba="equipe">Equipe</button>
+      <button type="button" data-aba="faturas">Faturas</button>
+      <button type="button" data-aba="mais">Mais</button>
+    </nav>
+
+    <main>
+      <!-- Painel -->
+      <section id="t-painel" aria-labelledby="h-painel">
+        <h2 id="h-painel">Painel</h2>
+        <p id="mes" class="mut"></p>
+        <dl class="grade">
+          <div class="card"><dt class="mut">Vendido no mês</dt><dd class="num" id="p-fat">-</dd></div>
+          <div class="card"><dt class="mut">Lucro real no mês</dt><dd class="num ok" id="p-luc">-</dd></div>
+          <div class="card"><dt class="mut">A receber (fiado)</dt><dd class="num" id="p-rec">-</dd></div>
+          <div class="card"><dt class="mut">Estoque (a preço de custo)</dt><dd class="num" id="p-est">-</dd></div>
+        </dl>
+        <article class="card">
+          <h3>Estoque baixo</h3>
+          <ul class="lista" id="p-baixo"></ul>
+        </article>
+        <article class="card"><h3>Perto de vencer (30 dias)</h3><ul class="lista" id="p-valid"></ul></article>
+        <article class="card"><h3>Mais vendidos</h3><ul class="lista" id="r-qtd"></ul></article>
+        <article class="card"><h3>Dão mais lucro</h3><ul class="lista" id="r-luc"></ul></article>
+        <article class="card"><h3>Parados (sem vender há 30 dias)</h3><ul class="lista" id="r-par"></ul></article>
+        <article class="card"><h3>Clientes que mais compram</h3><ul class="lista" id="r-cli"></ul></article>
+        <article class="card"><h3>Quem mais deve</h3><ul class="lista" id="r-dev"></ul></article>
+      </section>
+
+      <!-- Estoque -->
+      <section id="t-estoque" aria-labelledby="h-estoque" hidden>
+        <h2 id="h-estoque">Estoque</h2>
+        <form id="form-prod" class="card">
+          <h3 id="h-prod">Novo produto</h3>
+          <label for="pn">Nome</label>
+          <input id="pn" type="text" placeholder="Ex: Trufa Maracujá" required>
+          <div class="grade">
+            <div>
+              <label for="pc">Custo (R$)</label>
+              <input id="pc" type="number" step="0.01" min="0" inputmode="decimal" required>
+            </div>
+            <div>
+              <label for="pp">Preço de venda (R$)</label>
+              <input id="pp" type="number" step="0.01" min="0" inputmode="decimal" required>
+            </div>
+            <div>
+              <label for="pq">Quantidade</label>
+              <input id="pq" type="number" min="0" inputmode="numeric" value="0" required>
+            </div>
+          </div>
+          <div class="grade">
+            <div><label for="ppp">Preço promocional (R$)</label><input id="ppp" type="number" step="0.01" min="0" inputmode="decimal"></div>
+            <div><label for="ppq">Unidades em promoção</label><input id="ppq" type="number" min="0" inputmode="numeric"></div>
+            <div><label for="pv">Validade</label><input id="pv" type="date"></div>
+          </div>
+          <button class="btn" type="submit" id="btn-prod">Salvar produto</button>
+          <button class="btn-sec" type="button" id="btn-cancel-prod" hidden>Cancelar edição</button>
+        </form>
+        <article class="card">
+          <h3>Seus produtos</h3>
+          <ul class="lista" id="l-prod"></ul>
+        </article>
+      </section>
+
+      <!-- Vendas -->
+      <section id="t-vendas" aria-labelledby="h-vendas" hidden>
+        <h2 id="h-vendas">Vendas</h2>
+        <form id="form-venda" class="card">
+          <h3>Nova venda</h3>
+          <label for="vp">Produto</label>
+          <select id="vp" required></select>
+          <div class="grade">
+            <div>
+              <label for="vq">Quantidade</label>
+              <input id="vq" type="number" min="1" value="1" inputmode="numeric" required>
+            </div>
+            <div>
+              <label for="vpr">Preço unitário (R$)</label>
+              <input id="vpr" type="number" step="0.01" min="0" inputmode="decimal" required>
+            </div>
+          </div>
+          <label for="vpg">Forma de pagamento</label>
+          <select id="vpg"><option>Pix</option><option>Dinheiro</option><option>Débito</option><option>Crédito</option></select>
+          <label for="vv">Quem vendeu</label>
+          <select id="vv"></select>
+          <label for="vc">Cliente</label>
+          <input id="vc" type="text" list="lista-clientes" placeholder="Nome do cliente">
+          <datalist id="lista-clientes"></datalist>
+          <label class="check"><input id="vf" type="checkbox"> Fiado (ainda não pagou)</label>
+          <button class="btn" type="submit">Registrar venda</button>
+        </form>
+        <article class="card">
+          <h3>Últimas vendas</h3>
+          <ul class="lista" id="l-vendas"></ul>
+        </article>
+      </section>
+
+      <!-- Fiado -->
+      <section id="t-fiado" aria-labelledby="h-fiado" hidden>
+        <h2 id="h-fiado">Fiado</h2>
+        <article class="card">
+          <h3>Quem está devendo</h3>
+          <ul class="lista" id="l-fiado"></ul>
+        </article>
+      </section>
+
+      <!-- Equipe -->
+      <section id="t-equipe" aria-labelledby="h-equipe" hidden>
+        <h2 id="h-equipe">Equipe</h2>
+
+        <form id="form-vend" class="card">
+          <h3>Novo vendedor</h3>
+          <label for="vn">Nome</label>
+          <input id="vn" type="text" placeholder="Ex: Maria" required>
+          <button class="btn" type="submit">Adicionar</button>
+        </form>
+
+        <form id="form-acesso" class="card">
+          <h3>Criar acesso para vendedor</h3>
+          <label for="ac-vend">Vendedor</label><select id="ac-vend"></select>
+          <label for="ac-email">E-mail dele(a)</label><input id="ac-email" type="email" required>
+          <label for="ac-senha">Senha (mínimo 6 caracteres)</label><input id="ac-senha" type="text" minlength="6" required>
+          <button class="btn" type="submit">Criar acesso</button>
+        </form>
+
+        <form id="form-mov" class="card">
+          <h3>Sacola e movimentos</h3>
+          <label for="mv-pessoa">Quem</label>
+          <select id="mv-pessoa" required></select>
+          <label for="mv-tipo">O que aconteceu</label>
+          <select id="mv-tipo">
+            <option value="levou">Colocar na sacola</option>
+            <option value="devolveu">Tirar da sacola (devolver ao estoque)</option>
+            <option value="pessoal">Pegou pra si</option>
+          </select>
+          <div class="grade">
+            <div>
+              <label for="mv-prod">Produto</label>
+              <select id="mv-prod" required></select>
+            </div>
+            <div>
+              <label for="mv-qtd">Quantidade</label>
+              <input id="mv-qtd" type="number" min="1" value="1" inputmode="numeric" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Registrar</button>
+        </form>
+
+        <form id="form-rep" class="card">
+          <h3>Dinheiro repassado a você</h3>
+          <label for="rp-pessoa">Quem repassou</label>
+          <select id="rp-pessoa" required></select>
+          <label for="rp-valor">Valor (R$)</label>
+          <input id="rp-valor" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+          <button class="btn" type="submit">Registrar repasse</button>
+        </form>
+
+        <div id="l-equipe"></div>
+
+        <article class="card">
+          <h3>Histórico</h3>
+          <ul class="lista" id="l-movs"></ul>
+        </article>
+      </section>
+
+      <!-- Faturas -->
+      <section id="t-faturas" aria-labelledby="h-fat" hidden>
+        <h2 id="h-fat">Faturas</h2>
+        <dl class="grade">
+          <div class="card"><dt class="mut">A pagar neste mês</dt><dd class="num" id="f-mes">-</dd></div>
+          <div class="card"><dt class="mut">Em atraso</dt><dd class="num low" id="f-atraso">-</dd></div>
+        </dl>
+        <form id="form-fatura" class="card">
+          <h3>Nova compra / fatura</h3>
+          <label for="fd">Descrição (ex: Cacau Show, cartão)</label>
+          <input id="fd" type="text" required>
+          <div class="grade">
+            <div><label for="fv">Valor total (R$)</label><input id="fv" type="number" step="0.01" min="0.01" inputmode="decimal" required></div>
+            <div><label for="fp">Parcelas</label><input id="fp" type="number" min="1" max="48" value="1" inputmode="numeric" required></div>
+            <div><label for="fdt">Vencimento da 1ª parcela</label><input id="fdt" type="date" required></div>
+          </div>
+          <button class="btn" type="submit">Salvar fatura</button>
+        </form>
+        <article class="card"><h3>Parcelas</h3><ul class="lista" id="l-fat"></ul></article>
+      </section>
+
+      <!-- Mais -->
+      <section id="t-mais" aria-labelledby="h-mais" hidden>
+        <h2 id="h-mais">Mais</h2>
+        <form id="form-cli" class="card">
+          <h3>Novo cliente</h3>
+          <label for="cn">Nome</label><input id="cn" type="text" required>
+          <label for="ct">Telefone</label><input id="ct" type="tel" inputmode="tel">
+          <button class="btn" type="submit">Salvar cliente</button>
+        </form>
+        <article class="card"><h3>Clientes</h3><ul class="lista" id="l-cli"></ul></article>
+
+        <form id="form-desp" class="card">
+          <h3>Nova despesa</h3>
+          <label for="dd">Descrição</label><input id="dd" type="text" required>
+          <label for="dc">Categoria</label>
+          <select id="dc"><option>Frete</option><option>Embalagem</option><option>Gasolina</option><option>Outros</option></select>
+          <label for="dv">Valor (R$)</label><input id="dv" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+          <button class="btn" type="submit">Salvar despesa</button>
+        </form>
+        <article class="card"><h3>Despesas</h3><ul class="lista" id="l-desp"></ul></article>
+
+        <form id="form-taxa" class="card">
+          <h3>Taxa da maquininha (%)</h3>
+          <div class="grade">
+            <div><label for="td">Débito</label><input id="td" type="number" step="0.01" min="0" inputmode="decimal"></div>
+            <div><label for="tc">Crédito</label><input id="tc" type="number" step="0.01" min="0" inputmode="decimal"></div>
+          </div>
+          <button class="btn" type="submit">Salvar taxas</button>
+        </form>
+
+        <article class="card">
+          <h3>Backup</h3>
+          <button class="btn" type="button" id="btn-backup">Baixar planilha Excel</button>
+        </article>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Área do vendedor -->
+  <div id="app-vendedor" hidden>
+    <header class="topo">
+      <h1>Minha Sacola <small id="vs-nome"></small></h1>
+      <button class="btn-sec" type="button" id="btn-sair-v">Sair</button>
+    </header>
+    <main>
+      <section aria-labelledby="h-sac">
+        <h2 id="h-sac">Na minha sacola</h2>
+        <article class="card"><ul class="lista" id="vs-sacola"></ul></article>
+      </section>
+      <section aria-labelledby="h-nv">
+        <form id="form-vsale" class="card">
+          <h3 id="h-nv">Registrar venda</h3>
+          <label for="vs-prod">Produto</label><select id="vs-prod" required></select>
+          <div class="grade">
+            <div><label for="vs-qtd">Quantidade</label><input id="vs-qtd" type="number" min="1" value="1" inputmode="numeric" required></div>
+            <div><label for="vs-preco">Preço unitário (R$)</label><input id="vs-preco" type="number" readonly></div>
+          </div>
+          <label for="vs-cli">Cliente</label><input id="vs-cli" type="text" placeholder="Nome do cliente">
+          <label for="vs-forma">Como foi pago?</label>
+          <select id="vs-forma"><option>Pix</option><option>Dinheiro</option><option>Débito</option><option>Crédito</option><option value="fiado">Pagar depois (fiado)</option></select>
+          <button class="btn" type="submit">Registrar venda</button>
+        </form>
+        <article class="card"><h3>Minhas vendas</h3><ul class="lista" id="vs-vendas"></ul></article>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="firebase-config.js?v=6"></script>
+  <script src="app.js?v=7"></script>
+</body>
+</html>
